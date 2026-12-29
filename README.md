@@ -2,7 +2,7 @@
 
 Tableau de bord temps réel pour un panneau PV : ingestion MQTT d’un ESP32, stockage TimescaleDB, diagnostic par un service ML, détection d’anomalies par résidu, panneau 3D piloté par l’état, journal d’audit des événements critiques et rapports PDF.
 
-![Vue en direct](docs/screenshots/live-short-circuit.png)
+![Vue en direct](pv-monitor/docs/screenshots/live-short-circuit.png)
 
 ## Démarrage rapide
 
