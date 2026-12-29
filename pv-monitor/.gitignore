@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+coverage
+apps/backend/data
+*.log
+__pycache__
+firmware/esp32/pv_node_secrets.h
+firmware/esp32/**/pv_node_secrets.h
+firmware/esp32/**/mqtt_test_secrets.h

@@ -1,0 +1,45 @@
+{
+  "name": "pv-monitor",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:broker": "npm run broker -w @pv/backend",
+    "dev:backend": "npm run dev -w @pv/backend",
+    "dev:frontend": "npm run dev -w @pv/frontend",
+    "simulate": "npm run simulate -w @pv/backend --",
+    "test": "npm test -w @pv/backend",
+    "build": "npm run build -w @pv/frontend",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck -w @pv/backend && npm run typecheck -w @pv/frontend",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --max-warnings=0"
+    ],
+    "*.{ts,tsx,json,md,yml,css}": [
+      "prettier --check"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^15.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2",
+    "prettier": "^3.10.1",
+    "typescript": "~5.6.3",
+    "typescript-eslint": "^8.72.2"
+  }
+}

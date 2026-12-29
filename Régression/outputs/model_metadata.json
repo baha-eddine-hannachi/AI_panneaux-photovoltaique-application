@@ -1,0 +1,39 @@
+{
+  "best_model": "SVR",
+  "features_in_order": [
+    "IRRADIATION",
+    "MODULE_TEMPERATURE",
+    "AMBIENT_TEMPERATURE"
+  ],
+  "target": "AC_POWER",
+  "target_unit": "kW (moyenne par onduleur)",
+  "daylight_filter": "IRRADIATION > 0.05 kW/m2",
+  "train_period": [
+    "2020-05-15 06:45:00",
+    "2020-06-07 17:45:00"
+  ],
+  "test_period": [
+    "2020-06-08 06:30:00",
+    "2020-06-17 17:45:00"
+  ],
+  "best_params": {
+    "svr__C": 1540.9458,
+    "svr__epsilon": 29.7437,
+    "svr__gamma": 0.0261,
+    "svr__kernel": "rbf"
+  },
+  "test_metrics": {
+    "R2": 0.9897509714638693,
+    "RMSE_kW": 32.278066220934676,
+    "MAE_kW": 24.755017869460367
+  },
+  "cv_rmse_kW": 45.19848066508594,
+  "versions": {
+    "python": "3.13.18",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "joblib": "1.6.0"
+  }
+}

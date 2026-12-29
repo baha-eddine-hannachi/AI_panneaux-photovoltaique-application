@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/* Design tokens (see design-system/pv-monitor/MASTER.md). Contrast of every text token >= 4.5:1, checked. */
+:root,
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card: #1b2336;
+  --muted: #272f42;
+  --border: #334155;
+  --border-strong: #475569;
+  --fg: #f8fafc;
+  --fg-muted: #94a3b8;
+  --accent: #22c55e;
+  --on-accent: #0f172a;
+  --ring: #f8fafc;
+  --normal: #4ade80;
+  --warning: #fbbf24;
+  --critical: #f87171;
+  --offline: #94a3b8;
+  --info: #60a5fa;
+  --normal-bg: rgba(74, 222, 128, 0.12);
+  --warning-bg: rgba(251, 191, 36, 0.12);
+  --critical-bg: rgba(248, 113, 113, 0.14);
+  --offline-bg: rgba(148, 163, 184, 0.14);
+  --info-bg: rgba(96, 165, 250, 0.12);
+  --chart-measured: #60a5fa;
+  --chart-predicted: #fb923c;
+  --chart-grid: #273449;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --muted: #eef2f6;
+  --border: #d6dee7;
+  --border-strong: #94a3b8;
+  --fg: #0f172a;
+  --fg-muted: #475569;
+  --accent: #15803d;
+  --on-accent: #ffffff;
+  --ring: #0f172a;
+  --normal: #15803d;
+  --warning: #b45309;
+  --critical: #b91c1c;
+  --offline: #475569;
+  --info: #1d4ed8;
+  --normal-bg: #dcfce7;
+  --warning-bg: #fef3c7;
+  --critical-bg: #fee2e2;
+  --offline-bg: #e2e8f0;
+  --info-bg: #dbeafe;
+  --chart-measured: #1d4ed8;
+  --chart-predicted: #c2410c;
+  --chart-grid: #e2e8f0;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-normal: var(--normal);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --color-offline: var(--offline);
+  --color-info: var(--info);
+  --color-normal-bg: var(--normal-bg);
+  --color-warning-bg: var(--warning-bg);
+  --color-critical-bg: var(--critical-bg);
+  --color-offline-bg: var(--offline-bg);
+  --color-info-bg: var(--info-bg);
+  --font-sans: "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Fira Code", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+button,
+[role="button"],
+a,
+select,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+@keyframes pulse-in {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+.pulse-new {
+  animation: pulse-in 600ms ease-out;
+}
+@keyframes skeleton {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.skeleton {
+  background: var(--muted);
+  border-radius: 6px;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

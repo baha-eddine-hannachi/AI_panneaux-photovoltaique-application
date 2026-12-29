@@ -1,0 +1,11 @@
+# Data-quality rules shared by the simulator output and the real ingestion (same code: pvml.data.quality).
+physical_range:            # outside -> rejected at ingestion, flagged range_<col> in datasets
+  v: [0.0, 9.5]            # V (Voc 8.64 V at 25 °C, higher in the cold)
+  i: [-0.005, 0.7]         # A (Isc 0.55 A; -5 mA tolerates the INA zero offset at night)
+  g: [-5.0, 1400.0]        # W/m² (reference cell noise around 0 at night)
+  t: [-10.0, 85.0]         # °C
+ds18b20_error_values: [85.0, -127.0]   # power-on reset / disconnected probe
+flatline:
+  window_s: 300            # identical readings for 5 min ...
+  min_value: {g: 20.0, v: 0.5, i: 0.01}   # ... while the value is above this (night zeros are legitimate)
+max_future_skew_s: 120     # ingestion: timestamp later than server time + skew -> rejected

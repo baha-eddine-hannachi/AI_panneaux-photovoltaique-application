@@ -1,0 +1,6 @@
+dist
+coverage
+node_modules
+apps/backend/data
+package-lock.json
+docs/openapi.json

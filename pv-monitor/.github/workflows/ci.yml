@@ -1,0 +1,48 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: timescale/timescaledb:2.17.2-pg16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/pv_test
+      MQTT_TEST_URL: mqtt://localhost:1883
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Start Mosquitto (real broker for the MQTT integration test)
+        run: docker run -d --name mosquitto -p 1883:1883 -v "$GITHUB_WORKSPACE/infra/mosquitto/test.conf:/mosquitto/config/mosquitto.conf:ro" eclipse-mosquitto:2
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - name: Tests with coverage (TimescaleDB + Mosquitto)
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: coverage, path: apps/backend/coverage }
+      - run: npm run build
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: ML stub smoke test
+        working-directory: services/ml-stub
+        run: |
+          pip install -r requirements.txt
+          python -c "from fastapi.testclient import TestClient; import main; c = TestClient(main.app); r = c.post('/predict/class', json={'v': 0.8, 'i': 6, 'g': 900, 't': 45, 'p': 4.8}).json(); assert r['class'] == 'short_circuit', r; print(r)"
+
+  docker:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && docker compose --profile sim build

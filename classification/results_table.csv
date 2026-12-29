@@ -1,0 +1,5 @@
+model,cv_f1_macro,test_acc,test_f1_macro
+RandomForest (base),0.472,0.6649,0.2809
+SVM (base),0.39,0.2775,0.2343
+XGBoost (base),0.5805,0.1204,0.0743
+RandomForest (tuned),0.5578,0.1414,0.1206

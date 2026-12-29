@@ -1,0 +1,7 @@
+Modèle,Version,CV_RMSE (kW),R2_test,RMSE_test (kW),MAE_test (kW),Temps_fit (s),Paramètres
+Random Forest,Base,48.2003,0.9858,38.0044,27.8582,0.1731,défaut
+XGBoost,Base,50.8986,0.9851,38.8587,29.0064,0.0404,défaut
+SVR,Base,271.2207,0.6909,177.2496,138.6129,0.0314,défaut
+SVR,Optimisé,45.1985,0.9898,32.2781,24.755,3.2978,"{""svr__C"": 1540.9458, ""svr__epsilon"": 29.7437, ""svr__gamma"": 0.0261, ""svr__kernel"": ""rbf""}"
+Random Forest,Optimisé,47.4429,0.9872,36.1091,26.5425,33.1223,"{""max_depth"": 8, ""max_features"": 1.0, ""min_samples_leaf"": 3, ""min_samples_split"": 6, ""n_estimators"": 406}"
+XGBoost,Optimisé,49.4741,0.9846,39.5636,30.3076,6.3729,"{""colsample_bytree"": 0.7975, ""learning_rate"": 0.0592, ""max_depth"": 3, ""min_child_weight"": 3, ""n_estimators"": 674, ""reg_lambda"": 6.1877, ""subsample"": 0.7901}"

@@ -1,0 +1,10 @@
+# Window features shared by classification and regression (computed on telemetry, any source).
+window_s: 30                 # one classification decision every 30 s
+min_coverage: 0.8            # drop windows with < 80 % of the expected samples (packet loss, bad quality)
+g_min: 150.0                 # W/m²: below this the panel gives < 2.5 % of Pmax on 14 ohm: no decision (status "low light")
+drop_bad_quality: true       # rows with quality_flag != ok are removed before aggregation
+context_windows: 4           # past windows used by rolling context features (2 min, past only)
+split:                       # by session (one session = one day in sim), chronological, with gap sessions
+  val_frac: 0.2
+  test_frac: 0.2
+  gap_sessions: 1            # a whole session between train/val and val/test is discarded (no leakage of slow episodes)

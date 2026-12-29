@@ -1,0 +1,14 @@
+# Phase 2: ingestion of the ESP32 telemetry (MQTT -> checks -> SQLite). Firmware contract: firmware/README.md
+mqtt:
+  host: localhost
+  port: 1883
+  username: null               # set PV_MQTT_USERNAME / PV_MQTT_PASSWORD in the environment, never in this file
+  telemetry_topic: pv/+/+/telemetry     # pv/<site>/<panel>/telemetry
+  status_topic: pv/+/+/status           # retained "online" / LWT "offline"
+  qos: 1
+db_path: data/real/ingest.sqlite
+live_detection:
+  enabled: true
+  model: models/sim/classification_binary_sim_v1.joblib   # replace by a model trained on real data in Phase 2
+  every_s: 30
+default_timezone: Africa/Tunis   # local day used to name sessions when the operator did not open one

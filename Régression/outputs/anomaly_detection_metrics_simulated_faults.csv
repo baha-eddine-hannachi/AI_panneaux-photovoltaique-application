@@ -1,0 +1,5 @@
+Seuil,Precision,Recall,F1,TP,FP,FN,TN
+Moyenne + 3σ = 0.205 (retenu),0.9467,0.8875,0.9161,71,4.0,9,369.0
+99e percentile = 0.223 (alternative),0.9857,0.8625,0.92,69,1.0,11,372.0
+Retenu — recall sur « Ombrage/poussière » uniquement,,0.775,,31,,9,
+Retenu — recall sur « Coupure/court-circuit » uniquement,,1.0,,40,,0,

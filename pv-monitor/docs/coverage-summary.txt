@@ -1,0 +1,4 @@
+      Tests  35 passed (35)
+Statements   : 85.04% ( 1860/2187 )
+Branches     : 80.55% ( 468/581 )
+Lines        : 85.04% ( 1860/2187 )

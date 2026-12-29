@@ -1,0 +1,31 @@
+mode: binary                 # binary: normal (0) vs abnormal (1) | multiclass: normal, dust, shading, short_circuit
+features:                    # only quantities computable on the ESP32 data stream (v, i, g, t, timestamp)
+  - g_mean
+  - t_mean
+  - pr_mean
+  - pr_std
+  - pr_min
+  - v_ratio                  # v / 7 V (Vmp)
+  - i_ratio                  # i / (0.5 A * g / 1000)
+  - v_rel                    # v / healthy v at (g, t)
+  - i_rel                    # i / healthy i at (g, t)
+  - r_app_rel                # (v / i) / R_load: drops on a short circuit
+  - p_cv                     # std(p) / mean(p) in the window
+  - dp_dt_max                # max |dp/dt| / p_expected (1/s)
+  - dg_dt_max                # max |dg/dt| / 1000 (1/s)
+  - corr_pg                  # correlation p-g in the window (clouds move both, shading only p)
+  - csi                      # g / clear-sky g at that time (computed from the location)
+  - aoi                      # sun incidence angle on the panel (deg), from timestamp + location
+  - pr_ctx_mean              # mean pr over the last 2 min (past only)
+  - pr_jump                  # pr - pr_ctx_mean
+model:
+  type: xgboost
+  params: {n_estimators: 400, max_depth: 5, learning_rate: 0.05, subsample: 0.8, colsample_bytree: 0.8, min_child_weight: 5, tree_method: hist}
+class_weight: balanced        # weights, never duplication
+threshold:                    # binary only, tuned on the validation split
+  strategy: max_fbeta         # max_fbeta | target_recall
+  beta: 2.0                   # recall counts more than precision for fault detection
+  target_recall: 0.95
+baseline_rule:                # transparent baseline: abnormal if pr_mean < threshold (threshold tuned on val too)
+  feature: pr_mean
+random_seed: 42

@@ -1,0 +1,32 @@
+# Panel under test. STC = 1000 W/m², 25 °C cell temperature.
+# Values marked PLACEHOLDER are typical crystalline-silicon numbers: replace them with your datasheet.
+name: panel-3.5W
+stc:
+  p_max_w: 3.5
+  v_mp_v: 7.0
+  i_mp_a: 0.5
+  v_oc_v: 8.64
+  i_sc_a: 0.55
+cells_in_series: 14              # 8.64 V / 14 = 0.617 V per cell (typical); check on the panel
+temperature_coefficients:
+  alpha_isc_pct_per_c: 0.05      # PLACEHOLDER
+  beta_voc_pct_per_c: -0.33      # PLACEHOLDER (used to check the fit, see docs/model_card.md)
+single_diode:
+  r_sh_ref_ohm: 400.0            # ASSUMPTION: not on the datasheet; 400 ohm gives a plausible ideality factor (n ~ 1.2)
+  eg_ref_ev: 1.121               # silicon band gap at 25 °C
+  degdt_per_c: -0.0002677        # De Soto (2006)
+load:
+  r_load_ohm: 14.0               # fixed resistive load = Vmp / Imp, so the panel sits at its MPP only near STC
+installation:
+  latitude: 36.75                # Ben Arous, Tunisia
+  longitude: 10.23
+  timezone: Africa/Tunis
+  tilt_deg: 30
+  azimuth_deg: 180
+  albedo: 0.2
+thermal_model:                   # Faiman: Tc = Ta + G / (u0 + u1 * wind)
+  u0: 25.0
+  u1: 6.84
+derived:                         # how p_expected and pr are computed from the measured g and t (sim AND real)
+  t_cell_delta_c: 3.0            # cell temperature = back-sheet t + 3 °C * g / 1000 (Sandia model)
+  pr_min_expected_w: 0.07        # pr is left empty when p_expected < 2 % of Pmax (night, dawn)

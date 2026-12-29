@@ -1,0 +1,13 @@
+# Expected power of the healthy panel on its fixed load (definition (a), see docs/model_card.md).
+target: p_mean               # W, window mean of v * i
+features: [g_mean, t_mean, aoi]   # never v or i: p = v * i would leak the target; aoi from timestamp + location
+train_on: normal             # only windows labelled normal (and quality ok) are used to learn "healthy"
+model:
+  type: xgboost
+  params: {n_estimators: 500, max_depth: 4, learning_rate: 0.05, subsample: 0.8, min_child_weight: 10, tree_method: hist}
+daytime_min_fraction_pmax: 0.05   # MAPE only where the true power >= 5 % of Pmax (0.175 W)
+tolerance_bands: [0.05, 0.10]     # share of windows within +-5 % and +-10 %
+residual_detector:            # anomaly = relative residual below -threshold
+  floor_fraction_pmax: 0.05   # denominator floor to avoid dividing by ~0
+  quantile: 0.995             # threshold = this quantile of |residual| on validation normal windows
+random_seed: 42

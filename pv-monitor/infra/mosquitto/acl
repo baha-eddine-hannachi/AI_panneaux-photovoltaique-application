@@ -1,0 +1,10 @@
+# Backend: reads every device topic, writes commands only.
+user backend
+topic read pv/#
+topic write pv/+/+/cmd/#
+
+# Devices: the MQTT username is the device id. A device may only publish its own telemetry and
+# status (including its LWT) and read its own commands.
+pattern write pv/+/%u/telemetry
+pattern readwrite pv/+/%u/status
+pattern read pv/+/%u/cmd/#

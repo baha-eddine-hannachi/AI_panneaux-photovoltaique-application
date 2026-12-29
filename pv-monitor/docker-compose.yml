@@ -1,0 +1,70 @@
+# docker compose up -d                      -> broker, database, ML service, backend, frontend (http://localhost:8080)
+# docker compose --profile sim up -d        -> + a simulated ESP32 (esp32-01)
+name: pv-monitor
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    entrypoint: ["/bin/sh", "/mosquitto/config/docker-entrypoint.sh"]
+    environment:
+      MQTT_BACKEND_PASSWORD: ${MQTT_BACKEND_PASSWORD:?set it in .env}
+      MQTT_DEVICES: ${MQTT_DEVICES:?set it in .env}
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./infra/mosquitto/acl:/mosquitto/config/acl:ro
+      - ./infra/mosquitto/docker-entrypoint.sh:/mosquitto/config/docker-entrypoint.sh:ro
+      - mosquitto-data:/mosquitto/data
+    ports: ["1883:1883"]
+    restart: unless-stopped
+
+  timescaledb:
+    image: timescale/timescaledb:2.17.2-pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pv}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-pv}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pv}"], interval: 5s, retries: 20 }
+    restart: unless-stopped
+
+  ml-service:
+    build: ./services/ml-stub
+    environment: { P_NOMINAL_W: "3.5", TZ_OFFSET_H: "${TZ_OFFSET_H:-1}", MODEL_DIR: /models/pvml }
+    volumes: ["${MODEL_DIR:-./services/ml-stub/models}:/models:ro"]
+    restart: unless-stopped
+
+  backend:
+    build: { context: ., dockerfile: apps/backend/Dockerfile }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-pv}:${POSTGRES_PASSWORD}@timescaledb:5432/${POSTGRES_DB:-pv}
+      MQTT_URL: mqtt://mosquitto:1883
+      MQTT_USERNAME: backend
+      MQTT_PASSWORD: ${MQTT_BACKEND_PASSWORD}
+      ML_URL: http://ml-service:8000
+      DATA_DIR: /app/apps/backend/data
+      CORS_ORIGIN: http://localhost:8080
+    volumes: [backend-data:/app/apps/backend/data]
+    depends_on:
+      timescaledb: { condition: service_healthy }
+      mosquitto: { condition: service_started }
+      ml-service: { condition: service_started }
+    ports: ["4000:4000"]
+    restart: unless-stopped
+
+  frontend:
+    build: { context: ., dockerfile: apps/frontend/Dockerfile }
+    depends_on: [backend]
+    ports: ["8080:80"]
+    restart: unless-stopped
+
+  simulator:
+    profiles: [sim]
+    build: { context: ., dockerfile: apps/backend/Dockerfile }
+    environment:
+      MQTT_USERNAME: esp32-01
+      MQTT_PASSWORD: ${SIM_DEVICE_PASSWORD:?set it in .env}
+    command: ["npx", "tsx", "scripts/simulator.ts", "--url", "mqtt://mosquitto:1883", "--device", "esp32-01", "--speed", "${SIM_SPEED:-1}"]
+    depends_on: [mosquitto, backend]
+    restart: unless-stopped
+
+volumes: { mosquitto-data: {}, db-data: {}, backend-data: {} }
