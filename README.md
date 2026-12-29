@@ -1,6 +1,8 @@
 # PV Monitor — supervision d’un panneau photovoltaïque (IoT + IA)
 
 Tableau de bord temps réel pour un panneau PV : ingestion MQTT d’un ESP32, stockage TimescaleDB, diagnostic par un service ML, détection d’anomalies par résidu, panneau 3D piloté par l’état, journal d’audit des événements critiques et rapports PDF.
+<img width="1200" height="1600" alt="image" src="https://github.com/user-attachments/assets/fcd28140-7444-432e-b2b2-e19ec38669a4" />
+
 
 ![Vue en direct](pv-monitor/docs/screenshots/live-short-circuit.png)
 
